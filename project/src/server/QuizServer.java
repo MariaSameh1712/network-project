@@ -3,6 +3,7 @@ package server;
 import common.MessageParser;
 import common.Protocol;
 import files.FileManager;
+import files.SharedFile;
 import network.NetworkMonitor;
 import quiz.AccessManager;
 import quiz.QuizManager;
@@ -140,6 +141,18 @@ public class QuizServer {
         this.networkMonitor = networkMonitor;
         this.connectionManager = new ConnectionManager();
         this.fileTransferService = new FileTransferService(fileManager, connectionManager);
+
+        this.fileManager.addListener(new FileManager.FileListener() {
+            @Override
+            public void onFileAdded(SharedFile file) {
+                fileTransferService.announceFile(file);
+            }
+
+            @Override
+            public void onFileRemoved(String fileId) {
+                fileTransferService.announceRemoval(fileId);
+            }
+        });
 
         this.connectionManager.setCountChangeListener(count -> {
             ServerStatusListener listener = this.statusListener;

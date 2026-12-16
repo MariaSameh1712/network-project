@@ -17,6 +17,8 @@ public class ScoreManagerTest {
         quiz.addQuestion("Q1", 2);
         quiz.addQuestion("Q2", 1);
         quiz.addQuestion("Q3", 0);
+        quiz.addQuestion("Q4", 3);
+        quiz.addQuestion("Q5", 1);
 
         // Start quiz
         quiz.startQuiz();
