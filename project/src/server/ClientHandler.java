@@ -185,7 +185,13 @@ public class ClientHandler implements Runnable {
                     "Quiz has already started"));
             return;
         }
-        // TODO: restore QUIZ_FINISHED rejection when Person 3's QuizManager exposes a FINISHED state
+        if (quizManager != null && quizManager.isQuizFinished()) {
+            sendMessage(MessageParser.build(
+                    Protocol.JOIN_REJECTED,
+                    Protocol.QUIZ_FINISHED_REASON,
+                    "Quiz has already finished"));
+            return;
+        }
 
         if (!accessManager.validateAccessCode(accessCode)) {
             sendMessage(MessageParser.build(
@@ -195,7 +201,16 @@ public class ClientHandler implements Runnable {
             return;
         }
 
-        String candidatePlayerId = accessManager.registerPlayer(trimmedName, ipAddress);
+        String candidatePlayerId;
+        try {
+            candidatePlayerId = accessManager.registerPlayer(trimmedName, ipAddress);
+        } catch (AccessManager.AccessRejectedException e) {
+            sendMessage(MessageParser.build(
+                    Protocol.JOIN_REJECTED,
+                    e.getReasonCode(),
+                    e.getMessage()));
+            return;
+        }
         SessionManager.SessionResult result;
         ClientHandler oldHandler = null;
 
